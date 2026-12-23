@@ -269,6 +269,7 @@ class DropdownButton2<T> extends StatefulWidget {
   /// Reduce the button's height.
   ///
   /// By default this button's height is the same as its menu items' heights.
+  /// If there are no items, the default item height is used.
   /// If isDense is true, the button's height is reduced by about half. This
   /// can be useful when the button is embedded in a container that adds
   /// its own decorations, like [InputDecorator].
@@ -874,7 +875,7 @@ class _DropdownButton2State<T> extends State<DropdownButton2<T>> with WidgetsBin
 
     final buttonHeight = _buttonStyle?.height ?? (widget.isDense ? _denseButtonHeight : null);
 
-    final Widget innerItemsWidget = buttonItems.isEmpty
+    Widget innerItemsWidget = buttonItems.isEmpty
         ? const SizedBox.shrink()
         : ValueListenableBuilder(
             valueListenable:
@@ -913,6 +914,15 @@ class _DropdownButton2State<T> extends State<DropdownButton2<T>> with WidgetsBin
                     );
             },
           );
+
+    // The button gets its height from its items. When there are none, use the default item height
+    // instead, so the button doesn't shrink to the height of its icon or hint.
+    if (buttonHeight == null && (widget.items?.isEmpty ?? true)) {
+      innerItemsWidget = ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _kMenuItemHeight),
+        child: innerItemsWidget,
+      );
+    }
 
     Widget result = DefaultTextStyle(
       style: _enabled ? _textStyle! : _textStyle!.copyWith(color: Theme.of(context).disabledColor),

@@ -1094,4 +1094,81 @@ void main() {
       );
     },
   );
+
+  group('Button Height', () {
+    final findDropdownButton = find.byType(DropdownButton2<int>);
+
+    Future<void> pumpButton(
+      WidgetTester tester, {
+      required List<DropdownItem<int>>? items,
+      Widget? hint,
+      bool isDense = false,
+      ButtonStyleData? buttonStyleData,
+    }) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: DropdownButton2<int>(
+                items: items,
+                hint: hint,
+                isDense: isDense,
+                buttonStyleData: buttonStyleData,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    const singleItem = [DropdownItem<int>(value: 0, child: Text('0'))];
+
+    testWidgets(
+      'button without items should have the same height as a button with a default item',
+      (WidgetTester tester) async {
+        await pumpButton(tester, items: singleItem);
+        final double heightWithItem = tester.getSize(findDropdownButton).height;
+        expect(heightWithItem, kMinInteractiveDimension);
+
+        await pumpButton(tester, items: const []);
+        expect(tester.getSize(findDropdownButton).height, heightWithItem);
+
+        await pumpButton(tester, items: null);
+        expect(tester.getSize(findDropdownButton).height, heightWithItem);
+      },
+    );
+
+    testWidgets(
+      'button without items should keep the height and center the hint when a hint is provided',
+      (WidgetTester tester) async {
+        await pumpButton(tester, items: const [], hint: const Text('hint'));
+
+        expect(tester.getSize(findDropdownButton).height, kMinInteractiveDimension);
+        expect(
+          tester.getCenter(find.text('hint')).dy,
+          tester.getCenter(findDropdownButton).dy,
+        );
+      },
+    );
+
+    testWidgets(
+      'button without items should respect isDense and ButtonStyleData.height',
+      (WidgetTester tester) async {
+        await pumpButton(tester, items: singleItem, isDense: true);
+        final double denseHeight = tester.getSize(findDropdownButton).height;
+        expect(denseHeight, lessThan(kMinInteractiveDimension));
+
+        await pumpButton(tester, items: const [], isDense: true);
+        expect(tester.getSize(findDropdownButton).height, denseHeight);
+
+        await pumpButton(
+          tester,
+          items: const [],
+          buttonStyleData: const ButtonStyleData(height: 30),
+        );
+        expect(tester.getSize(findDropdownButton).height, 30);
+      },
+    );
+  });
 }

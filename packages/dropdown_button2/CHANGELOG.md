@@ -1,3 +1,7 @@
+## UNRELEASED
+
+- Fix button height being too short when there are no items, closes #390.
+
 ## 4.0.0
 
 - Fix 'All' checkbox not syncing in multi-select example.
